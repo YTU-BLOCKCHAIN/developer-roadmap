@@ -1,0 +1,25 @@
+{
+  "name": "YTU Blockchain Rozeti — 🌱 Çaylak",
+  "description": "YTÜ Blockchain Kulübü Developer Roadmap rozeti. Developer Roadmap'e başladı: ortamını kurdu, Git ve GitHub'ı öğrendi. Bu rozet transfer edilemez (soulbound).",
+  "image": "https://raw.githubusercontent.com/YTU-BLOCKCHAIN/developer-roadmap/main/nft/rozet.png",
+  "external_url": "https://github.com/YTU-BLOCKCHAIN/developer-roadmap",
+  "attributes": [
+    {
+      "trait_type": "Seviye",
+      "value": "Çaylak"
+    },
+    {
+      "trait_type": "Seviye No",
+      "value": 1,
+      "display_type": "number"
+    },
+    {
+      "trait_type": "Kulüp",
+      "value": "YTÜ Blockchain"
+    },
+    {
+      "trait_type": "Transfer",
+      "value": "Edilemez"
+    }
+  ]
+}
