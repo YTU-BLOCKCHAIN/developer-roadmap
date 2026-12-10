@@ -1,0 +1,46 @@
+name: Step 3 Testleri
+
+on:
+  push:
+    branches: [step-3]
+  pull_request:
+    branches: [step-3]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.ad }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ad: "Bölüm 1 — Ziyaretçi Defteri"
+            yol: "test/bolum1/*"
+          - ad: "Bölüm 2 — Kulüp Kumbarası"
+            yol: "test/bolum2/*"
+          - ad: "Bölüm 3 — Açıklı Kasa"
+            yol: "test/bolum3/AcikliKasa.t.sol"
+          - ad: "Bölüm 3 — Kendi Testlerin"
+            yol: "test/bolum3/KumbaraTestlerim.t.sol"
+          - ad: "Bölüm 4 — KulupToken"
+            yol: "test/bolum4/*"
+          - ad: "Teslim — Kulüp Rozeti"
+            yol: "test/teslim/*"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Foundry kur
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Derle
+        run: forge build
+
+      - name: Testleri çalıştır
+        run: forge test --match-path "${{ matrix.yol }}" -vv

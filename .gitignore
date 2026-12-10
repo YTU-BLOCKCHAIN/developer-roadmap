@@ -1,0 +1,15 @@
+# Foundry çıktıları
+out/
+cache/
+broadcast/
+
+# Node (Step 2'den kalan klasör)
+node_modules/
+
+# Gizli bilgiler: ASLA commit'leme
+.env
+.env.*
+!.env.example
+
+# Sistem dosyaları
+.DS_Store
