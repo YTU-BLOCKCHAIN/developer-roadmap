@@ -1,7 +1,7 @@
 {
   "name": "YTU Blockchain Rozeti — 🔨 Builder",
-  "description": "YTÜ Blockchain Kulübü Developer Roadmap rozeti. İlk akıllı sözleşmelerini yazdı, test etti ve Sepolia'ya deploy etti. Bu rozet transfer edilemez (soulbound).",
-  "image": "https://raw.githubusercontent.com/YTU-BLOCKCHAIN/developer-roadmap/main/nft/rozet.png",
+  "description": "YTÜ Blockchain Kulübü Developer Roadmap rozeti. Step 3–4'ü tamamladı: kontrat yazıp testnet'e deploy edebiliyor, ona bağlanan bir frontend yapabiliyor. Bu rozet transfer edilemez (soulbound).",
+  "image": "https://raw.githubusercontent.com/YTU-BLOCKCHAIN/developer-roadmap/main/nft/kulup-rozeti.png",
   "external_url": "https://github.com/YTU-BLOCKCHAIN/developer-roadmap",
   "attributes": [
     {
@@ -10,7 +10,7 @@
     },
     {
       "trait_type": "Seviye No",
-      "value": 2,
+      "value": 1,
       "display_type": "number"
     },
     {
