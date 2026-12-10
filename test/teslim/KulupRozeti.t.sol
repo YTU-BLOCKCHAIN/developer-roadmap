@@ -3,34 +3,54 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {IERC721Receiver} from "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol";
 import {IERC721Errors} from "@openzeppelin/contracts/interfaces/draft-IERC6093.sol";
 import {KulupRozeti} from "../../src/teslim/KulupRozeti.sol";
+
+/// Rozeti kabul eden bir kontrat. _safeMint onu çağırdığı anda kontratın
+/// kayıtları güncellemiş olup olmadığına bakar (Checks-Effects-Interactions).
+contract RozetAlanKontrat is IERC721Receiver {
+    KulupRozeti public rozet;
+    bool public cagrildi;
+    bool public kayitHazirdi;
+
+    constructor(KulupRozeti _rozet) {
+        rozet = _rozet;
+    }
+
+    function onERC721Received(address, address, uint256 tokenId, bytes calldata) external returns (bytes4) {
+        cagrildi = true;
+        kayitHazirdi = rozet.rozetiVar(address(this), KulupRozeti.Seviye.Builder) && rozet.toplamRozet() == tokenId
+            && rozet.rozetSeviyesi(tokenId) == KulupRozeti.Seviye.Builder;
+        return IERC721Receiver.onERC721Received.selector;
+    }
+}
 
 /// Bu dosyayı DEĞİŞTİRME. Teslim kontratını kontrol ediyor.
 contract KulupRozetiTest is Test {
     KulupRozeti rozet;
-    address sahip = makeAddr("sahip");
+    address owner = makeAddr("owner");
     address ayse = makeAddr("ayse");
     address mehmet = makeAddr("mehmet");
 
-    event RozetVerildi(address indexed alici, uint256 indexed id, KulupRozeti.Seviye seviye);
+    event RozetVerildi(address indexed alici, uint256 indexed tokenId, KulupRozeti.Seviye seviye);
 
     function setUp() public {
-        vm.prank(sahip);
+        vm.prank(owner);
         rozet = new KulupRozeti();
     }
 
-    function test_AdSembolSahip() public view {
+    function test_AdSembolOwner() public view {
         assertEq(rozet.name(), "YTU Blockchain Rozeti");
         assertEq(rozet.symbol(), "YTUROZET");
-        assertEq(rozet.owner(), sahip);
+        assertEq(rozet.owner(), owner);
     }
 
-    function test_SahipRozetVerebilir() public {
+    function test_OwnerRozetVerebilir() public {
         vm.expectEmit(true, true, false, true, address(rozet));
         emit RozetVerildi(ayse, 1, KulupRozeti.Seviye.Builder);
 
-        vm.prank(sahip);
+        vm.prank(owner);
         uint256 id = rozet.rozetVer(ayse, KulupRozeti.Seviye.Builder);
 
         assertEq(id, 1, "Ilk rozetin id'si 1 olmali");
@@ -38,53 +58,43 @@ contract KulupRozetiTest is Test {
         assertEq(rozet.balanceOf(ayse), 1);
         assertEq(rozet.toplamRozet(), 1);
         assertTrue(rozet.rozetiVar(ayse, KulupRozeti.Seviye.Builder));
-        assertEq(uint256(rozet.rozetSeviyesi(1)), uint256(KulupRozeti.Seviye.Builder));
+        assertEq(uint256(rozet.rozetSeviyesi(1)), 1);
     }
 
     function test_IdlerSiraliArtar() public {
-        vm.startPrank(sahip);
-        uint256 a = rozet.rozetVer(ayse, KulupRozeti.Seviye.Caylak);
-        uint256 b = rozet.rozetVer(ayse, KulupRozeti.Seviye.Builder);
-        uint256 c = rozet.rozetVer(mehmet, KulupRozeti.Seviye.Caylak);
+        vm.startPrank(owner);
+        assertEq(rozet.rozetVer(ayse, KulupRozeti.Seviye.Caylak), 1);
+        assertEq(rozet.rozetVer(ayse, KulupRozeti.Seviye.Builder), 2);
+        assertEq(rozet.rozetVer(mehmet, KulupRozeti.Seviye.Caylak), 3);
         vm.stopPrank();
-
-        assertEq(a, 1);
-        assertEq(b, 2);
-        assertEq(c, 3);
         assertEq(rozet.balanceOf(ayse), 2);
     }
 
-    function test_SahipOlmayanRozetVeremez() public {
+    function test_YabanciRozetVeremez() public {
         vm.prank(ayse);
         vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, ayse));
         rozet.rozetVer(ayse, KulupRozeti.Seviye.Hacker);
     }
 
     function test_AyniSeviyeIkiKezVerilemez() public {
-        vm.startPrank(sahip);
-        rozet.rozetVer(ayse, KulupRozeti.Seviye.Caylak);
-        vm.expectRevert(abi.encodeWithSelector(KulupRozeti.ZatenVar.selector, ayse, KulupRozeti.Seviye.Caylak));
-        rozet.rozetVer(ayse, KulupRozeti.Seviye.Caylak);
+        vm.startPrank(owner);
+        rozet.rozetVer(ayse, KulupRozeti.Seviye.Builder);
+        vm.expectRevert(abi.encodeWithSelector(KulupRozeti.ZatenVar.selector, ayse, KulupRozeti.Seviye.Builder));
+        rozet.rozetVer(ayse, KulupRozeti.Seviye.Builder);
         vm.stopPrank();
     }
 
-    function test_SeviyeAdlari() public view {
-        assertEq(rozet.seviyeAdi(KulupRozeti.Seviye.Caylak), "caylak");
-        assertEq(rozet.seviyeAdi(KulupRozeti.Seviye.Builder), "builder");
-        assertEq(rozet.seviyeAdi(KulupRozeti.Seviye.Hacker), "hacker");
-    }
-
-    function test_TokenURI_SeviyeyeGore() public {
-        vm.startPrank(sahip);
+    function test_TokenURI_SeviyeNumarasi() public {
+        vm.startPrank(owner);
         rozet.rozetVer(ayse, KulupRozeti.Seviye.Caylak);
         rozet.rozetVer(ayse, KulupRozeti.Seviye.Builder);
         rozet.rozetVer(ayse, KulupRozeti.Seviye.Hacker);
         vm.stopPrank();
 
         string memory kok = rozet.METADATA_URI();
-        assertEq(rozet.tokenURI(1), string.concat(kok, "caylak.json"));
-        assertEq(rozet.tokenURI(2), string.concat(kok, "builder.json"));
-        assertEq(rozet.tokenURI(3), string.concat(kok, "hacker.json"));
+        assertEq(rozet.tokenURI(1), string.concat(kok, "0.json"));
+        assertEq(rozet.tokenURI(2), string.concat(kok, "1.json"));
+        assertEq(rozet.tokenURI(3), string.concat(kok, "2.json"));
     }
 
     function test_OlmayanRozetinURIsiYok() public {
@@ -92,33 +102,37 @@ contract KulupRozetiTest is Test {
         rozet.tokenURI(99);
     }
 
-    function test_Soulbound_TransferFromYasak() public {
-        vm.prank(sahip);
+    function test_Soulbound_TransferFrom() public {
+        vm.prank(owner);
         rozet.rozetVer(ayse, KulupRozeti.Seviye.Builder);
-
         vm.prank(ayse);
         vm.expectRevert(KulupRozeti.TransferEdilemez.selector);
         rozet.transferFrom(ayse, mehmet, 1);
     }
 
-    function test_Soulbound_SafeTransferYasak() public {
-        vm.prank(sahip);
+    function test_Soulbound_SafeTransferFrom() public {
+        vm.prank(owner);
         rozet.rozetVer(ayse, KulupRozeti.Seviye.Builder);
-
         vm.prank(ayse);
         vm.expectRevert(KulupRozeti.TransferEdilemez.selector);
         rozet.safeTransferFrom(ayse, mehmet, 1);
     }
 
-    function test_Soulbound_OnayliKisiDeTransferEdemez() public {
-        vm.prank(sahip);
+    function test_Soulbound_OnayliKisiDeTasiyamaz() public {
+        vm.prank(owner);
         rozet.rozetVer(ayse, KulupRozeti.Seviye.Builder);
-
         vm.prank(ayse);
         rozet.approve(mehmet, 1);
-
         vm.prank(mehmet);
         vm.expectRevert(KulupRozeti.TransferEdilemez.selector);
         rozet.transferFrom(ayse, mehmet, 1);
+    }
+
+    function test_KayitlarSafeMinttenOnceGuncellenir() public {
+        RozetAlanKontrat alan = new RozetAlanKontrat(rozet);
+        vm.prank(owner);
+        rozet.rozetVer(address(alan), KulupRozeti.Seviye.Builder);
+        assertTrue(alan.cagrildi(), "_safeMint kullanilmamis");
+        assertTrue(alan.kayitHazirdi(), "Kayitlar _safeMint'ten ONCE guncellenmeli (Checks-Effects-Interactions)");
     }
 }

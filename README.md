@@ -1,15 +1,13 @@
 # Step 3 — İlk Akıllı Sözleşme (Solidity + Foundry)
 
-Bu branch **sadece alıştırmaları** içerir. Anlatımlar, videolar ve görevlerin detayı Notion'daki **Developer Roadmap → Step 3** sayfalarında.
+Bu branch **sadece alıştırmaları** içerir. Anlatım, videolar ve görevler Notion'daki **Developer Roadmap → Step 3** sayfalarında.
 
-> ⚠️ Bu branch'e (upstream'e) **çözüm PR'ı açma.** Alıştırmaları kendi fork'unun `step-3` branch'inde çöz. Upstream'e sadece ilerleme panosu olarak **Draft PR** açıyorsun; o PR hiçbir zaman merge edilmez.
+> ⚠️ Upstream'e çözüm PR'ı açma. Alıştırmaları kendi fork'unun `step-3` branch'inde çöz. Upstream'e sadece ilerleme panosu olarak **Draft PR** (`Step 3 — kullaniciadin`) açıyorsun; hiçbir zaman merge edilmez.
 
-## Kurulum
-
-Step 2'de `upstream` remote'unu zaten eklediysen:
+## Kurulum (Notion 3.0)
 
 ```bash
-cd ~/developer-roadmap
+cd ~/dev/developer-roadmap
 git fetch upstream
 git switch -c step-3 upstream/step-3
 git submodule update --init --recursive
@@ -18,41 +16,36 @@ forge build
 forge test
 ```
 
-İlk `forge test` çıktısında testlerin neredeyse hepsi **kırmızı**: doğrusu bu, çünkü kontratlar boş. Sen doldurdukça yeşile dönecekler.
+Testlerin çoğu kırmızı çıkar, doğrusu bu. Kasa testlerinden bazıları baştan yeşil; nedeni 3.3'te.
 
-## Klasörler
+## Dosyalar
 
-| Klasör | Ne var |
-|---|---|
-| `src/bolum1/ZiyaretciDefteri.sol` | Bölüm 1 — Solidity temelleri |
-| `src/bolum2/KulupKumbarasi.sol` | Bölüm 2 — mapping, struct, payable, owner |
-| `src/bolum3/AcikliKasa.sol` | Bölüm 3 — içinde 3 açık olan kasa, sen düzelteceksin |
-| `test/bolum3/KumbaraTestlerim.t.sol` | Bölüm 3 — testleri **sen** yazıyorsun |
-| `src/bolum4/KulupToken.sol` | Bölüm 4 — OpenZeppelin ile ERC-20 |
-| `script/KumbaraDeploy.s.sol` | 3.5 — Sepolia'ya deploy |
-| `src/teslim/KulupRozeti.sol` | Teslim — soulbound ERC-721 rozet |
-| `script/RozetDeploy.s.sol` | Teslim — rozeti deploy edip kendine Builder rozeti ver |
+| Bölüm | Dosya | Test |
+|---|---|---|
+| 3.1 | `src/bolum-1/Sayac.sol`, `GasHesaplayici.sol`, `ZiyaretciDefteri.sol` | `test/bolum-1/Bolum1.t.sol` |
+| 3.2 | `src/bolum-2/UyeKaydi.sol`, `KulupKumbarasi.sol` | `test/bolum-2/Bolum2.t.sol` |
+| 3.3 | `src/bolum-3/Kasa.sol` | `test/bolum-3/Kasa.t.sol` |
+| 3.3 | — | `test/bolum-3/KumbaraTestlerim.t.sol` (**bunu sen yazıyorsun**) |
+| 3.4 | `src/bolum-4/KulupToken.sol` | `test/bolum-4/Bolum4.t.sol` |
+| 3.5 | `script/KumbaraDeploy.s.sol` | — |
+| 3.7 | `src/teslim/KulupRozeti.sol`, `script/RozetDeploy.s.sol` | `test/teslim/KulupRozeti.t.sol` |
 
-## Sadece bir bölümü test etmek
+## Çalışma döngüsü
 
-```bash
-forge test --match-path "test/bolum1/*" -vv
-forge test --match-path "test/bolum2/*" -vv
-forge test --match-path "test/bolum3/AcikliKasa.t.sol" -vv
-forge test --match-path "test/bolum3/KumbaraTestlerim.t.sol" -vv
-forge test --match-path "test/bolum4/*" -vv
-forge test --match-path "test/teslim/*" -vv
-```
+1. Kontrat dosyasını aç, açıklamaları oku.
+2. `revert("TODO");` satırını sil, kodunu yaz.
+3. O bölümün testlerini çalıştır, ör. `forge test --match-path "test/bolum-1/*"`
+4. Yeşile dönünce commit'le ve push'la.
 
-`-vv` hata mesajlarını, `-vvvv` ise adım adım çağrı izini gösterir.
+Foundry bütün projeyi birlikte derler: bir dosyada derleme hatası varsa hiçbir test çalışmaz. Önce `forge build`. Fonksiyon adlarını, parametrelerini ve public değişkenleri **değiştirme**; testler onlara bağlı.
 
 ## Kurallar
 
-- `test/` klasöründeki dosyaları **değiştirme** (tek istisna: `KumbaraTestlerim.t.sol`). Review'da bakıyoruz.
-- **Private key'i asla** bir dosyaya ya da komuta yazma. Deploy için `cast wallet import` ile şifreli keystore kullan (Notion 3.5).
-- `.env` commit'lenmez. Kontrol için: `git status`.
-- AI'ı öğretmen olarak kullan, ödevini yapan olarak değil. Review'da kontratındaki herhangi bir satırı sorabiliriz.
+- `test/` klasörüne dokunma (tek istisna: `test/bolum-3/KumbaraTestlerim.t.sol`).
+- **Private key'i asla** bir dosyaya ya da komuta yazma. Deploy için `test-cuzdan` keystore'u (Notion 3.5).
+- `.env` commit'lenmez; `git status` ile kontrol et.
+- AI'ı öğretmen olarak kullan. Review'da kontratının her satırı sorulabilir.
 
 ## GitHub Actions
 
-Her push'ta Draft PR'ında 6 satır görürsün: Bölüm 1, Bölüm 2, Bölüm 3 — Açıklı Kasa, Bölüm 3 — Kendi Testlerin, Bölüm 4, Teslim. Hepsi ✅ olunca PR'ı **Ready for review** yap.
+Her push'ta Draft PR'ında altı satır: **Bölüm 1**, **Bölüm 2**, **Bölüm 3 · Kasa**, **Bölüm 3 · Kendi testlerin**, **Bölüm 4**, **Teslim · Rozet**.

@@ -5,23 +5,20 @@ import {Script, console} from "forge-std/Script.sol";
 import {KulupRozeti} from "../src/teslim/KulupRozeti.sol";
 
 /*
-    TESLİM — Rozet kontratını deploy et ve kendine Builder rozeti ver
+    TESLİM — Görev 2: Deploy script'ini yaz (Notion 3.7)
+    KumbaraDeploy.s.sol'a bakarak yaz. Script:
+      1. KulupRozeti kontratını deploy etmeli,
+      2. deploy cüzdanına (msg.sender) bir Builder rozeti vermeli,
+      3. kontrat adresini ve rozet id'sini console.log ile yazdırmalı.
 
+    Önce yerelde dene:
+        forge script script/RozetDeploy.s.sol
+    Sonra Sepolia'ya:
         source .env
-        forge script script/RozetDeploy.s.sol --rpc-url sepolia --account deployer --broadcast --verify
-
-    Çıktıdaki kontrat adresini ve Etherscan linkini PR açıklamana ekle.
+        forge script script/RozetDeploy.s.sol --rpc-url sepolia --account test-cuzdan --broadcast --verify
 */
 contract RozetDeploy is Script {
     function run() external returns (KulupRozeti rozet) {
-        vm.startBroadcast();
-        rozet = new KulupRozeti();
-        uint256 id = rozet.rozetVer(msg.sender, KulupRozeti.Seviye.Builder);
-        vm.stopBroadcast();
-
-        console.log("Rozet kontrati:", address(rozet));
-        console.log("Builder rozeti id:", id);
-        console.log("Etherscan:");
-        console.log(string.concat("https://sepolia.etherscan.io/address/", vm.toString(address(rozet))));
+        revert("TODO");
     }
 }

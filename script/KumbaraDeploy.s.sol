@@ -2,17 +2,20 @@
 pragma solidity ^0.8.24;
 
 import {Script, console} from "forge-std/Script.sol";
-import {KulupKumbarasi} from "../src/bolum2/KulupKumbarasi.sol";
+import {KulupKumbarasi} from "../src/bolum-2/KulupKumbarasi.sol";
 
 /*
-    BÖLÜM 3.5 — Kumbara'yı Sepolia'ya deploy et
+    3.5 — Kulüp Kumbarası'nı Sepolia'ya deploy et (Notion 3.5)
 
-    Private key'i ASLA .env'e ya da komuta yazmıyoruz. Önce şifreli keystore oluştur:
-        cast wallet new                                 # yeni TEST cüzdanı üretir
-        cast wallet import deployer --interactive       # private key'i şifreleyip saklar
-    Sonra (önce .env.example'ı .env olarak kopyala ve doldur):
+    Önce yerelde simüle et (hiçbir işlem gönderilmez):
+        forge script script/KumbaraDeploy.s.sol
+
+    Sonra Sepolia'ya (keystore şifren sorulur):
         source .env
-        forge script script/KumbaraDeploy.s.sol --rpc-url sepolia --account deployer --broadcast --verify
+        forge script script/KumbaraDeploy.s.sol --rpc-url sepolia --account test-cuzdan --broadcast --verify
+
+    vm.startBroadcast() ile vm.stopBroadcast() arasındaki her çağrı gerçek bir
+    işlem olarak ağa gider.
 */
 contract KumbaraDeploy is Script {
     function run() external returns (KulupKumbarasi kumbara) {
@@ -20,7 +23,7 @@ contract KumbaraDeploy is Script {
         kumbara = new KulupKumbarasi();
         vm.stopBroadcast();
 
-        console.log("Kumbara adresi:", address(kumbara));
-        console.log("Sahip:", kumbara.sahip());
+        console.log("KulupKumbarasi:", address(kumbara));
+        console.log("Owner:", kumbara.owner());
     }
 }
