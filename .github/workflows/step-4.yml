@@ -1,0 +1,50 @@
+name: Step 4 Kontrolleri
+
+on:
+  push:
+    branches: [step-4]
+  pull_request:
+    branches: [step-4]
+
+permissions:
+  contents: read
+
+jobs:
+  kontrol:
+    name: ${{ matrix.ad }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ad: "Lint"
+            komut: "pnpm lint"
+          - ad: "Tip kontrolü"
+            komut: "pnpm typecheck"
+          - ad: "Build"
+            komut: "pnpm build"
+          - ad: "Bölüm 1 · React"
+            komut: "pnpm test tests/bolum-1"
+          - ad: "Bölüm 4 · Okuma"
+            komut: "pnpm test tests/bolum-4"
+          - ad: "Bölüm 5 · Yazma"
+            komut: "pnpm test tests/bolum-5"
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Kur
+        run: pnpm install --frozen-lockfile
+
+      - name: ${{ matrix.ad }}
+        run: ${{ matrix.komut }}
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
