@@ -1,0 +1,16 @@
+# Başka step'lerden kalan klasörler (bu branch'te kullanılmıyor)
+/node_modules/
+/.next/
+/cache/
+/out/
+/lib/
+/web/
+/src/
+/tests/
+
+# Gizli bilgiler: ASLA commit'leme
+.env
+.env.*
+!.env.example
+
+.DS_Store

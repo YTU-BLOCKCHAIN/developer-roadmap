@@ -1,0 +1,25 @@
+{
+  "types": {
+    "EIP712Domain": [
+      { "name": "name", "type": "string" },
+      { "name": "version", "type": "string" },
+      { "name": "chainId", "type": "uint256" },
+      { "name": "verifyingContract", "type": "address" }
+    ],
+    "Yoklama": [
+      { "name": "etkinlikId", "type": "uint256" },
+      { "name": "katilimci", "type": "address" }
+    ]
+  },
+  "primaryType": "Yoklama",
+  "domain": {
+    "name": "ImzaliYoklama",
+    "version": "1",
+    "chainId": 11155111,
+    "verifyingContract": "0xKONTRAT_ADRESIN"
+  },
+  "message": {
+    "etkinlikId": 1,
+    "katilimci": "0xKATILIMCININ_ADRESI"
+  }
+}

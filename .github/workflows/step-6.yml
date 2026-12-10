@@ -1,0 +1,82 @@
+name: Step 6 Kontrolleri
+
+on:
+  push:
+    branches: [step-6]
+  pull_request:
+    branches: [step-6]
+
+permissions:
+  contents: read
+
+# Sadece SEÇTİĞİN yolun satırı yeşil olmak zorunda. Diğer iki yol kırmızı kalabilir.
+jobs:
+  kontrat:
+    name: ${{ matrix.ad }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kontrat
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ad: "Yol A · Staking"
+            komut: "forge test --match-path 'test/yol-a/*' -vv"
+          - ad: "Yol B · İmzalı Yoklama"
+            komut: "forge test --match-path 'test/yol-b/*' -vv"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: ${{ matrix.ad }}
+        run: ${{ matrix.komut }}
+
+  guvenlik:
+    name: Güvenlik taraması
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kontrat
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Slither kur
+        run: pip install slither-analyzer==0.11.6
+      - name: Slither (yüksek seviye bulgu varsa kırmızı)
+        run: slither . --filter-paths "lib/|test/|script/" --fail-high
+
+  veri:
+    name: ${{ matrix.ad }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: veri
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ad: "Yol C · İndeksleyici"
+            komut: "pnpm typecheck && pnpm test tests/indexer"
+          - ad: "Hackathon dosyası"
+            komut: "pnpm test tests/dosyalar"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: veri/pnpm-lock.yaml
+      - name: Kur
+        run: pnpm install --frozen-lockfile
+      - name: ${{ matrix.ad }}
+        run: ${{ matrix.komut }}
