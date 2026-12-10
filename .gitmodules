@@ -1,0 +1,6 @@
+[submodule "kontrat/lib/forge-std"]
+	path = kontrat/lib/forge-std
+	url = https://github.com/foundry-rs/forge-std
+[submodule "kontrat/lib/openzeppelin-contracts"]
+	path = kontrat/lib/openzeppelin-contracts
+	url = https://github.com/OpenZeppelin/openzeppelin-contracts
